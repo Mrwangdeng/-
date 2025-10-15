@@ -166,32 +166,57 @@
             border-right: none;
         }
 
-        /* 周视图班次切换按钮 */
-        .shift-toggle {
-            position: absolute;
-            top: 5px;
-            right: 5px;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background-color: #f8f9fa;
-            border: 1px solid #ced4da;
+        /* 夜班选择面板样式 */
+        .night-selection-panel {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .night-selection-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+        }
+
+        .night-selection-item {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .night-selection-item:last-child {
+            border-bottom: none;
+        }
+
+        .night-search-results {
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .night-search-result-item {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
             cursor: pointer;
-            font-size: 0.8rem;
-            opacity: 0;
-            transition: opacity 0.3s;
         }
 
-        .week-view .day-column:hover .shift-toggle {
-            opacity: 1;
+        .night-search-result-item:hover {
+            background-color: #f8f9fa;
         }
 
-        .shift-toggle.night {
-            background-color: var(--night-color);
-            color: white;
+        .night-search-result-item:last-child {
+            border-bottom: none;
         }
 
         /* 月视图样式 */
@@ -340,10 +365,6 @@
             .stats-container {
                 grid-template-columns: 1fr;
             }
-            
-            .shift-toggle {
-                opacity: 1; /* 在移动设备上始终显示 */
-            }
         }
     </style>
 </head>
@@ -381,32 +402,7 @@
                             class="fas fa-file-export me-1"></i>导出</button>
                     <button class="btn btn-info" id="saveBtn"><i
                             class="fas fa-save me-1"></i>保存</button>
-                    <button class="btn btn-night" id="nightShiftBtn"><i
-                            class="fas fa-moon me-1"></i>夜班调整</button>
                 </div>
-            </div>
-        </div>
-
-        <!-- 夜班调整面板 -->
-        <div class="night-shift-panel" id="nightShiftPanel" style="display: none;">
-            <h5><i class="fas fa-moon me-2"></i>夜班调整 - <span id="nightShiftDate"></span></h5>
-            <div class="row">
-                <div class="col-md-6">
-                    <h6>当前夜班护理员</h6>
-                    <div class="night-shift-list" id="currentNightShiftList">
-                        <!-- 当前夜班护理员列表 -->
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <h6>可安排夜班的护理员</h6>
-                    <div class="night-shift-list" id="availableNightShiftList">
-                        <!-- 可安排夜班的护理员列表 -->
-                    </div>
-                </div>
-            </div>
-            <div class="mt-3">
-                <button class="btn btn-success" id="applyNightShiftBtn">应用夜班调整</button>
-                <button class="btn btn-secondary" id="cancelNightShiftBtn">取消</button>
             </div>
         </div>
 
@@ -422,8 +418,7 @@
                 <div class="col-md-4">
                     <select id="shiftFilter" class="form-select">
                         <option value="">所有班次</option>
-                        <option value="normal">正常班</option>
-                        <option value="night">夜班</option>
+                        <option value="normal">白班</option>
                         <option value="off">休息</option>
                     </select>
                 </div>
@@ -447,7 +442,6 @@
                         <thead class="table-header">
                             <tr>
                                 <th>护理员</th>
-                                <th>班次</th>
                                 <th>照护安排</th>
                             </tr>
                         </thead>
@@ -455,6 +449,35 @@
                             <!-- 日视图内容将通过JavaScript动态生成 -->
                         </tbody>
                     </table>
+                </div>
+            </div>
+            
+            <!-- 日视图夜班选择 -->
+            <div class="night-selection-panel">
+                <h5><i class="fas fa-moon me-2"></i>夜班护理员安排 - <span id="dayNightShiftDate"></span></h5>
+                <p class="text-muted">搜索并添加夜班护理员（夜班护理员不会在白班表格中显示）</p>
+                
+                <!-- 搜索区域 -->
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <input type="text" id="dayNightSearchInput" class="form-control" placeholder="搜索护理员姓名...">
+                            <button class="btn btn-outline-primary" id="dayNightSearchBtn">搜索</button>
+                        </div>
+                        <div class="night-search-results" id="dayNightSearchResults">
+                            <!-- 搜索结果将在这里显示 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 当前夜班护理员列表 -->
+                <h6 class="mt-3">当前夜班护理员</h6>
+                <div class="night-selection-list" id="dayNightShiftList">
+                    <!-- 夜班护理员列表 -->
+                </div>
+                
+                <div class="mt-3">
+                    <button class="btn btn-night" id="applyDayNightShift">应用夜班安排</button>
                 </div>
             </div>
         </div>
@@ -471,6 +494,35 @@
                             <!-- 周视图内容将通过JavaScript动态生成 -->
                         </tbody>
                     </table>
+                </div>
+            </div>
+            
+            <!-- 周视图夜班选择 -->
+            <div class="night-selection-panel">
+                <h5><i class="fas fa-moon me-2"></i>夜班护理员安排 - <span id="weekNightShiftDate"></span></h5>
+                <p class="text-muted">搜索并添加夜班护理员（夜班护理员不会在白班表格中显示）</p>
+                
+                <!-- 搜索区域 -->
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <input type="text" id="weekNightSearchInput" class="form-control" placeholder="搜索护理员姓名...">
+                            <button class="btn btn-outline-primary" id="weekNightSearchBtn">搜索</button>
+                        </div>
+                        <div class="night-search-results" id="weekNightSearchResults">
+                            <!-- 搜索结果将在这里显示 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 当前夜班护理员列表 -->
+                <h6 class="mt-3">当前夜班护理员</h6>
+                <div class="night-selection-list" id="weekNightShiftList">
+                    <!-- 夜班护理员列表 -->
+                </div>
+                
+                <div class="mt-3">
+                    <button class="btn btn-night" id="applyWeekNightShift">应用夜班安排</button>
                 </div>
             </div>
         </div>
@@ -493,13 +545,12 @@
         <div class="alert alert-info">
             <h5><i class="fas fa-info-circle me-2"></i>图例说明</h5>
             <div class="d-flex flex-wrap">
-                <div class="me-3 mb-1"><span class="badge bg-primary me-1">正常</span>正常照护安排</div>
-                <div class="me-3 mb-1"><span class="badge night-shift me-1" style="color: #e74c3c;">夜班</span>夜班安排（红色字样）</div>
+                <div class="me-3 mb-1"><span class="badge bg-primary me-1">白班</span>白班照护安排</div>
+                <div class="me-3 mb-1"><span class="badge night-shift me-1" style="color: #e74c3c;">夜班</span>夜班安排（在下方单独选择）</div>
                 <div class="me-3 mb-1"><span class="badge day-off me-1">休息</span>护理员休息（自动判定）</div>
                 <div class="me-3 mb-1"><i class="fas fa-arrows-alt me-1"></i>拖拽老人标签可调整照护安排（仅限当日）</div>
-                <div class="me-3 mb-1"><i class="fas fa-moon me-1"></i>点击"夜班调整"按钮可调整夜班安排</div>
-                <div class="me-3 mb-1"><i class="fas fa-exchange-alt me-1"></i>在周视图中，点击单元格右上角图标可切换白班和夜班</div>
-                <div class="me-3 mb-1"><i class="fas fa-info-circle me-1"></i>日视图中班次仅可在正常班和夜班间切换，休息状态自动判定</div>
+                <div class="me-3 mb-1"><i class="fas fa-moon me-1"></i>在日视图和周视图下方可搜索并添加夜班护理员</div>
+                <div class="me-3 mb-1"><i class="fas fa-info-circle me-1"></i>表格仅显示白班和休息状态，夜班护理员单独安排</div>
             </div>
         </div>
     </div>
@@ -597,8 +648,10 @@
         let currentView = 'dayView';
         let searchTerm = '';
         let shiftFilter = '';
-        let nightShiftPanelVisible = false;
         let nightShiftSelections = {};
+
+        // 星期几映射
+        const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
 
         document.addEventListener('DOMContentLoaded', function() {
             // 初始化界面
@@ -608,6 +661,8 @@
             renderWeekView();
             renderMonthView();
             initDragAndDrop();
+            renderDayNightShiftPanel();
+            renderWeekNightShiftPanel();
 
             // 视图切换
             document.getElementById('dayViewBtn').addEventListener('click', function() {
@@ -635,6 +690,8 @@
                 updateDatePicker();
                 renderViews();
                 renderStats();
+                renderDayNightShiftPanel();
+                renderWeekNightShiftPanel();
             });
 
             document.getElementById('nextBtn').addEventListener('click', function() {
@@ -646,6 +703,8 @@
                 updateDatePicker();
                 renderViews();
                 renderStats();
+                renderDayNightShiftPanel();
+                renderWeekNightShiftPanel();
             });
 
             document.getElementById('todayBtn').addEventListener('click', function() {
@@ -653,6 +712,8 @@
                 updateDatePicker();
                 renderViews();
                 renderStats();
+                renderDayNightShiftPanel();
+                renderWeekNightShiftPanel();
             });
 
             // 日期选择器事件
@@ -662,6 +723,8 @@
                     currentDate = selectedDate;
                     renderViews();
                     renderStats();
+                    renderDayNightShiftPanel();
+                    renderWeekNightShiftPanel();
                 }
             });
 
@@ -696,19 +759,38 @@
                 alert('数据已保存');
             });
 
-            // 夜班调整按钮
-            document.getElementById('nightShiftBtn').addEventListener('click', function() {
-                toggleNightShiftPanel();
-            });
-
-            // 应用夜班调整
-            document.getElementById('applyNightShiftBtn').addEventListener('click', function() {
+            // 日视图夜班应用
+            document.getElementById('applyDayNightShift').addEventListener('click', function() {
                 applyNightShiftChanges();
             });
 
-            // 取消夜班调整
-            document.getElementById('cancelNightShiftBtn').addEventListener('click', function() {
-                toggleNightShiftPanel(false);
+            // 周视图夜班应用
+            document.getElementById('applyWeekNightShift').addEventListener('click', function() {
+                applyNightShiftChanges();
+            });
+
+            // 日视图夜班搜索
+            document.getElementById('dayNightSearchBtn').addEventListener('click', function() {
+                searchNightCaregivers('day');
+            });
+
+            // 日视图夜班搜索输入框回车事件
+            document.getElementById('dayNightSearchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchNightCaregivers('day');
+                }
+            });
+
+            // 周视图夜班搜索
+            document.getElementById('weekNightSearchBtn').addEventListener('click', function() {
+                searchNightCaregivers('week');
+            });
+
+            // 周视图夜班搜索输入框回车事件
+            document.getElementById('weekNightSearchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchNightCaregivers('week');
+                }
             });
         });
 
@@ -839,11 +921,17 @@
             return `${year}-${month}-${day}`;
         }
 
+        // 获取星期几
+        function getWeekday(date) {
+            return weekdays[date.getDay()];
+        }
+
         function renderDayView() {
             const dateStr = formatDate(currentDate);
             const tbody = document.getElementById('dayViewBody');
             tbody.innerHTML = '';
             
+            // 过滤出白班和休息的护理员（不包括夜班）
             const filteredCaregivers = caregivers.filter(caregiver => {
                 // 搜索筛选
                 if (searchTerm && !caregiver.toLowerCase().includes(searchTerm)) {
@@ -857,6 +945,11 @@
                         assignment = scheduleData[dateStr][caregiver];
                     } else {
                         assignment.elders = defaultElders[caregiver] || [];
+                    }
+
+                    // 如果是夜班，不显示在表格中
+                    if (assignment.type === "night") {
+                        return false;
                     }
 
                     const hasMatchingElder = assignment.elders.some(elder => 
@@ -881,11 +974,32 @@
                         assignment.elders = defaultElders[caregiver] || [];
                     }
 
+                    // 如果是夜班，不显示在表格中
+                    if (assignment.type === "night") {
+                        return false;
+                    }
+
                     if (assignment.elders.length === 0) {
                         assignment.type = "off";
                     }
                     
                     if (assignment.type !== shiftFilter) {
+                        return false;
+                    }
+                } else {
+                    // 如果没有筛选，排除夜班护理员
+                    let assignment = {
+                        type: "normal",
+                        elders: []
+                    };
+                    
+                    if (scheduleData[dateStr] && scheduleData[dateStr][caregiver]) {
+                        assignment = scheduleData[dateStr][caregiver];
+                    } else {
+                        assignment.elders = defaultElders[caregiver] || [];
+                    }
+
+                    if (assignment.type === "night") {
                         return false;
                     }
                 }
@@ -902,8 +1016,9 @@
                 tdName.className = 'fw-bold';
                 tr.appendChild(tdName);
 
-                // 班次选择
-                const tdShift = document.createElement('td');
+                // 照护安排
+                const tdAssignment = document.createElement('td');
+                
                 let assignment = {
                     type: "normal",
                     elders: []
@@ -920,67 +1035,6 @@
                     assignment.type = "off";
                 }
 
-                // 创建班次显示区域
-                if (assignment.type === "off") {
-                    // 休息状态：显示文本，不可编辑
-                    const shiftDisplay = document.createElement('span');
-                    shiftDisplay.textContent = '休息';
-                    shiftDisplay.className = 'text-muted fst-italic';
-                    tdShift.appendChild(shiftDisplay);
-                } else {
-                    // 正常班或夜班：显示下拉选择框
-                    const shiftSelect = document.createElement('select');
-                    shiftSelect.className = 'form-select form-select-sm';
-                    shiftSelect.setAttribute('data-caregiver', caregiver);
-                    shiftSelect.setAttribute('data-date', dateStr);
-                    
-                    // 只显示正常班和夜班选项
-                    const options = [
-                        { value: 'normal', text: '正常班' },
-                        { value: 'night', text: '夜班' }
-                    ];
-                    
-                    options.forEach(opt => {
-                        const option = document.createElement('option');
-                        option.value = opt.value;
-                        option.textContent = opt.text;
-                        if (opt.value === assignment.type) {
-                            option.selected = true;
-                        }
-                        shiftSelect.appendChild(option);
-                    });
-                    
-                    // 添加班次变更事件
-                    shiftSelect.addEventListener('change', function() {
-                        const caregiver = this.getAttribute('data-caregiver');
-                        const date = this.getAttribute('data-date');
-                        const newType = this.value;
-                        
-                        if (!scheduleData[date]) {
-                            scheduleData[date] = {};
-                        }
-                        
-                        if (!scheduleData[date][caregiver]) {
-                            scheduleData[date][caregiver] = {
-                                type: newType,
-                                elders: []
-                            };
-                        } else {
-                            scheduleData[date][caregiver].type = newType;
-                        }
-                        
-                        // 重新渲染日视图和统计信息
-                        renderDayView();
-                        renderStats();
-                    });
-                    
-                    tdShift.appendChild(shiftSelect);
-                }
-                
-                tr.appendChild(tdShift);
-
-                // 照护安排
-                const tdAssignment = document.createElement('td');
                 tdAssignment.className = getAssignmentClass(assignment.type) + ' drop-zone';
                 tdAssignment.setAttribute('data-date', dateStr);
                 tdAssignment.setAttribute('data-caregiver', caregiver);
@@ -995,7 +1049,6 @@
                 }
 
                 tr.appendChild(tdAssignment);
-
                 tbody.appendChild(tr);
             });
         }
@@ -1017,7 +1070,11 @@
             weekDates.forEach(date => {
                 const th = document.createElement('th');
                 th.className = 'day-column';
-                th.textContent = `${date.getMonth()+1}月${date.getDate()}日`;
+                // 修改日期显示格式：月日（星期几）
+                const month = date.getMonth() + 1;
+                const day = date.getDate();
+                const weekday = getWeekday(date);
+                th.textContent = `${month}月${day}日（星期${weekday}）`;
                 if (date.toDateString() === currentDate.toDateString()) {
                     th.classList.add('table-active');
                 }
@@ -1026,7 +1083,7 @@
 
             header.appendChild(headerRow);
 
-            // 过滤护理员
+            // 过滤护理员 - 只显示白班和休息的护理员
             const filteredCaregivers = caregivers.filter(caregiver => {
                 // 搜索筛选
                 if (searchTerm && !caregiver.toLowerCase().includes(searchTerm)) {
@@ -1047,11 +1104,33 @@
                         assignment.elders = defaultElders[caregiver] || [];
                     }
 
+                    // 如果是夜班，不显示在表格中
+                    if (assignment.type === "night") {
+                        return false;
+                    }
+
                     if (assignment.elders.length === 0) {
                         assignment.type = "off";
                     }
                     
                     if (assignment.type !== shiftFilter) {
+                        return false;
+                    }
+                } else {
+                    // 如果没有筛选，排除夜班护理员
+                    const dateStr = formatDate(currentDate);
+                    let assignment = {
+                        type: "normal",
+                        elders: []
+                    };
+                    
+                    if (scheduleData[dateStr] && scheduleData[dateStr][caregiver]) {
+                        assignment = scheduleData[dateStr][caregiver];
+                    } else {
+                        assignment.elders = defaultElders[caregiver] || [];
+                    }
+
+                    if (assignment.type === "night") {
                         return false;
                     }
                 }
@@ -1096,60 +1175,6 @@
                     }
 
                     td.className += ' ' + getAssignmentClass(assignment.type);
-
-                    // 只有在正常班或夜班时才显示切换按钮
-                    if (assignment.type !== "off") {
-                        // 添加班次切换按钮
-                        const shiftToggle = document.createElement('div');
-                        shiftToggle.className = 'shift-toggle';
-                        if (assignment.type === 'night') {
-                            shiftToggle.classList.add('night');
-                            shiftToggle.innerHTML = '<i class="fas fa-moon"></i>';
-                        } else {
-                            shiftToggle.innerHTML = '<i class="fas fa-sun"></i>';
-                        }
-                        
-                        shiftToggle.setAttribute('data-date', dateStr);
-                        shiftToggle.setAttribute('data-caregiver', caregiver);
-                        shiftToggle.setAttribute('data-current-type', assignment.type);
-                        
-                        // 添加点击事件切换班次
-                        shiftToggle.addEventListener('click', function(e) {
-                            e.stopPropagation(); // 防止事件冒泡
-                            
-                            const date = this.getAttribute('data-date');
-                            const caregiver = this.getAttribute('data-caregiver');
-                            const currentType = this.getAttribute('data-current-type');
-                            
-                            // 切换班次逻辑 - 只在白班和夜班之间切换
-                            let newType;
-                            if (currentType === 'normal') {
-                                newType = 'night';
-                            } else {
-                                newType = 'normal';
-                            }
-                            
-                            // 更新数据
-                            if (!scheduleData[date]) {
-                                scheduleData[date] = {};
-                            }
-                            
-                            if (!scheduleData[date][caregiver]) {
-                                scheduleData[date][caregiver] = {
-                                    type: newType,
-                                    elders: []
-                                };
-                            } else {
-                                scheduleData[date][caregiver].type = newType;
-                            }
-                            
-                            // 重新渲染周视图和统计信息
-                            renderWeekView();
-                            renderStats();
-                        });
-                        
-                        td.appendChild(shiftToggle);
-                    }
 
                     if (assignment.elders && assignment.elders.length > 0) {
                         assignment.elders.forEach(elder => {
@@ -1230,6 +1255,7 @@
                         updateDatePicker();
                         renderDayView();
                         renderStats();
+                        renderDayNightShiftPanel();
                     });
 
                     // 统计白班和夜班人数
@@ -1279,6 +1305,178 @@
             }
         }
 
+        // 渲染日视图夜班选择面板
+        function renderDayNightShiftPanel() {
+            const dateStr = formatDate(currentDate);
+            document.getElementById('dayNightShiftDate').textContent = formatDate(currentDate, true);
+            
+            const listContainer = document.getElementById('dayNightShiftList');
+            listContainer.innerHTML = '';
+            
+            // 获取当前夜班护理员
+            const currentNightShiftCaregivers = caregivers.filter(caregiver => {
+                let assignment = {
+                    type: "normal",
+                    elders: []
+                };
+                
+                if (scheduleData[dateStr] && scheduleData[dateStr][caregiver]) {
+                    assignment = scheduleData[dateStr][caregiver];
+                } else {
+                    assignment.elders = defaultElders[caregiver] || [];
+                }
+                
+                return assignment.type === 'night';
+            });
+            
+            // 渲染当前夜班护理员列表
+            currentNightShiftCaregivers.forEach(caregiver => {
+                const item = document.createElement('div');
+                item.className = 'night-selection-item';
+                item.innerHTML = `
+                    <span>${caregiver}</span>
+                    <div>
+                        <button class="btn btn-sm btn-outline-danger remove-night-shift" data-caregiver="${caregiver}">
+                            <i class="fas fa-times"></i> 移除
+                        </button>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+                
+                // 标记为夜班
+                nightShiftSelections[caregiver] = true;
+            });
+            
+            // 添加移除夜班事件
+            document.querySelectorAll('#dayNightShiftList .remove-night-shift').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const caregiver = this.getAttribute('data-caregiver');
+                    delete nightShiftSelections[caregiver];
+                    renderDayNightShiftPanel();
+                });
+            });
+        }
+
+        // 渲染周视图夜班选择面板
+        function renderWeekNightShiftPanel() {
+            const dateStr = formatDate(currentDate);
+            document.getElementById('weekNightShiftDate').textContent = formatDate(currentDate, true);
+            
+            const listContainer = document.getElementById('weekNightShiftList');
+            listContainer.innerHTML = '';
+            
+            // 获取当前夜班护理员
+            const currentNightShiftCaregivers = caregivers.filter(caregiver => {
+                let assignment = {
+                    type: "normal",
+                    elders: []
+                };
+                
+                if (scheduleData[dateStr] && scheduleData[dateStr][caregiver]) {
+                    assignment = scheduleData[dateStr][caregiver];
+                } else {
+                    assignment.elders = defaultElders[caregiver] || [];
+                }
+                
+                return assignment.type === 'night';
+            });
+            
+            // 渲染当前夜班护理员列表
+            currentNightShiftCaregivers.forEach(caregiver => {
+                const item = document.createElement('div');
+                item.className = 'night-selection-item';
+                item.innerHTML = `
+                    <span>${caregiver}</span>
+                    <div>
+                        <button class="btn btn-sm btn-outline-danger remove-night-shift" data-caregiver="${caregiver}">
+                            <i class="fas fa-times"></i> 移除
+                        </button>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+                
+                // 标记为夜班
+                nightShiftSelections[caregiver] = true;
+            });
+            
+            // 添加移除夜班事件
+            document.querySelectorAll('#weekNightShiftList .remove-night-shift').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const caregiver = this.getAttribute('data-caregiver');
+                    delete nightShiftSelections[caregiver];
+                    renderWeekNightShiftPanel();
+                });
+            });
+        }
+
+        // 搜索夜班护理员
+        function searchNightCaregivers(viewType) {
+            let searchInput, resultsContainer;
+            
+            if (viewType === 'day') {
+                searchInput = document.getElementById('dayNightSearchInput');
+                resultsContainer = document.getElementById('dayNightSearchResults');
+            } else {
+                searchInput = document.getElementById('weekNightSearchInput');
+                resultsContainer = document.getElementById('weekNightSearchResults');
+            }
+            
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            
+            if (searchTerm === '') {
+                resultsContainer.style.display = 'none';
+                return;
+            }
+            
+            // 过滤护理员
+            const matchedCaregivers = caregivers.filter(caregiver => {
+                return caregiver.toLowerCase().includes(searchTerm) && !nightShiftSelections[caregiver];
+            });
+            
+            // 显示搜索结果
+            resultsContainer.innerHTML = '';
+            
+            if (matchedCaregivers.length === 0) {
+                const noResultItem = document.createElement('div');
+                noResultItem.className = 'night-search-result-item text-muted';
+                noResultItem.textContent = '未找到匹配的护理员';
+                resultsContainer.appendChild(noResultItem);
+            } else {
+                matchedCaregivers.forEach(caregiver => {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'night-search-result-item';
+                    resultItem.innerHTML = `
+                        <span>${caregiver}</span>
+                        <button class="btn btn-sm btn-outline-success add-from-search" data-caregiver="${caregiver}">
+                            <i class="fas fa-plus"></i> 添加
+                        </button>
+                    `;
+                    resultsContainer.appendChild(resultItem);
+                });
+                
+                // 添加搜索结果中的添加事件
+                document.querySelectorAll(`#${viewType}NightSearchResults .add-from-search`).forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const caregiver = this.getAttribute('data-caregiver');
+                        nightShiftSelections[caregiver] = true;
+                        
+                        // 清空搜索框和结果
+                        searchInput.value = '';
+                        resultsContainer.style.display = 'none';
+                        
+                        // 重新渲染夜班面板
+                        if (viewType === 'day') {
+                            renderDayNightShiftPanel();
+                        } else {
+                            renderWeekNightShiftPanel();
+                        }
+                    });
+                });
+            }
+            
+            resultsContainer.style.display = 'block';
+        }
+
         function getWeekDates(date) {
             const weekDates = [];
             const dayOfWeek = date.getDay();
@@ -1312,7 +1510,7 @@
                 case 'off':
                     return '休息';
                 default:
-                    return '正常班';
+                    return '白班';
             }
         }
 
@@ -1435,7 +1633,7 @@
 
                     if (!scheduleData[targetDate][targetCaregiver].elders.includes(data.elder)) {
                         scheduleData[targetDate][targetCaregiver].elders.push(data.elder);
-                        // 如果目标护理员之前是休息状态，现在有老人了，设置为正常班
+                        // 如果目标护理员之前是休息状态，现在有老人了，设置为白班
                         if (scheduleData[targetDate][targetCaregiver].type === "off") {
                             scheduleData[targetDate][targetCaregiver].type = "normal";
                         }
@@ -1445,111 +1643,6 @@
                     renderViews();
                     renderStats();
                 }
-            });
-        }
-
-        // 夜班调整功能
-        function toggleNightShiftPanel(show) {
-            const panel = document.getElementById('nightShiftPanel');
-            
-            if (show === undefined) {
-                // 切换显示状态
-                nightShiftPanelVisible = !nightShiftPanelVisible;
-            } else {
-                nightShiftPanelVisible = show;
-            }
-            
-            if (nightShiftPanelVisible) {
-                panel.style.display = 'block';
-                renderNightShiftPanel();
-            } else {
-                panel.style.display = 'none';
-            }
-        }
-
-        function renderNightShiftPanel() {
-            const dateStr = formatDate(currentDate);
-            document.getElementById('nightShiftDate').textContent = formatDate(currentDate, true);
-            
-            // 重置夜班选择
-            nightShiftSelections = {};
-            
-            // 获取当前夜班护理员
-            const currentNightShiftCaregivers = caregivers.filter(caregiver => {
-                let assignment = {
-                    type: "normal",
-                    elders: []
-                };
-                
-                if (scheduleData[dateStr] && scheduleData[dateStr][caregiver]) {
-                    assignment = scheduleData[dateStr][caregiver];
-                } else {
-                    assignment.elders = defaultElders[caregiver] || [];
-                }
-                
-                return assignment.type === 'night';
-            });
-            
-            // 渲染当前夜班护理员列表
-            const currentList = document.getElementById('currentNightShiftList');
-            currentList.innerHTML = '';
-            
-            currentNightShiftCaregivers.forEach(caregiver => {
-                const item = document.createElement('div');
-                item.className = 'night-shift-item';
-                item.innerHTML = `
-                    <span>${caregiver}</span>
-                    <div>
-                        <button class="btn btn-sm btn-outline-danger remove-night-shift" data-caregiver="${caregiver}">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    </div>
-                `;
-                currentList.appendChild(item);
-                
-                // 标记为夜班
-                nightShiftSelections[caregiver] = true;
-            });
-            
-            // 添加移除夜班事件
-            document.querySelectorAll('.remove-night-shift').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const caregiver = this.getAttribute('data-caregiver');
-                    delete nightShiftSelections[caregiver];
-                    renderNightShiftPanel();
-                });
-            });
-            
-            // 渲染可安排夜班的护理员列表
-            const availableList = document.getElementById('availableNightShiftList');
-            availableList.innerHTML = '';
-            
-            const availableCaregivers = caregivers.filter(caregiver => {
-                // 排除已经是夜班的护理员
-                return !currentNightShiftCaregivers.includes(caregiver);
-            });
-            
-            availableCaregivers.forEach(caregiver => {
-                const item = document.createElement('div');
-                item.className = 'night-shift-item';
-                item.innerHTML = `
-                    <span>${caregiver}</span>
-                    <div>
-                        <button class="btn btn-sm btn-outline-success add-night-shift" data-caregiver="${caregiver}">
-                            <i class="fas fa-plus"></i>
-                        </button>
-                    </div>
-                `;
-                availableList.appendChild(item);
-            });
-            
-            // 添加设置夜班事件
-            document.querySelectorAll('.add-night-shift').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const caregiver = this.getAttribute('data-caregiver');
-                    nightShiftSelections[caregiver] = true;
-                    renderNightShiftPanel();
-                });
             });
         }
 
@@ -1574,7 +1667,7 @@
                 if (nightShiftSelections[caregiver]) {
                     scheduleData[dateStr][caregiver].type = "night";
                 } else {
-                    // 如果不是夜班，且当前是夜班，则改为正常班
+                    // 如果不是夜班，且当前是夜班，则改为白班
                     if (scheduleData[dateStr][caregiver].type === "night") {
                         scheduleData[dateStr][caregiver].type = "normal";
                     }
@@ -1584,8 +1677,9 @@
             // 重新渲染视图
             renderViews();
             renderStats();
-            toggleNightShiftPanel(false);
-            alert('夜班调整已应用');
+            renderDayNightShiftPanel();
+            renderWeekNightShiftPanel();
+            alert('夜班安排已应用');
         }
     </script>
 </body>
