@@ -409,27 +409,36 @@
         <!-- 搜索和筛选 -->
         <div class="search-container">
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <div class="input-group">
                         <span class="input-group-text"><i class="fas fa-search"></i></span>
                         <input type="text" id="searchInput" class="form-control" placeholder="搜索护理员或老人...">
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <select id="shiftFilter" class="form-select">
                         <option value="">所有班次</option>
                         <option value="normal">白班</option>
                         <option value="off">休息</option>
                     </select>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
+                    <select id="orgFilter" class="form-select">
+                        <option value="">全部机构</option>
+                        <option value="机构A">机构A</option>
+                        <option value="机构B">机构B</option>
+                        <option value="机构C">机构C</option>
+                        <option value="机构D">机构D</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
                     <button class="btn btn-outline-secondary" id="clearFilters"><i
                             class="fas fa-times me-1"></i>清除筛选</button>
                 </div>
             </div>
         </div>
 
-        <!-- 统计信息 -->
+        <!-- 统计信息 - 仅日视图显示 -->
         <div class="stats-container" id="statsContainer">
             <!-- 统计信息将通过JavaScript动态生成 -->
         </div>
@@ -500,7 +509,6 @@
             <!-- 周视图夜班选择 -->
             <div class="night-selection-panel">
                 <h5><i class="fas fa-moon me-2"></i>夜班护理员安排 - <span id="weekNightShiftDate"></span></h5>
-                <p class="text-muted">搜索并添加夜班护理员（夜班护理员不会在白班表格中显示）</p>
                 
                 <!-- 搜索区域 -->
                 <div class="row">
@@ -515,10 +523,20 @@
                     </div>
                 </div>
                 
-                <!-- 当前夜班护理员列表 -->
-                <h6 class="mt-3">当前夜班护理员</h6>
-                <div class="night-selection-list" id="weekNightShiftList">
-                    <!-- 夜班护理员列表 -->
+                <!-- 当前夜班护理员表格 -->
+                <div class="table-responsive mt-3">
+                    <table class="table table-bordered">
+                        <thead class="table-header">
+                            <tr>
+                                <th>时间</th>
+                                <th>护理员姓名</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="weekNightShiftTable">
+                            <!-- 夜班护理员表格内容将通过JavaScript动态生成 -->
+                        </tbody>
+                    </table>
                 </div>
                 
                 <div class="mt-3">
@@ -589,6 +607,22 @@
             "刘晓杰": ["祝定芝", "罗晓蓉", "侯素华", "牛霖", "张宝真", "魏文英", "钟俊明", "余达芝"]
         };
 
+        // 护理员所属机构
+        const caregiverOrganizations = {
+            "陈忠桂": "机构A",
+            "陈文忠": "机构A", 
+            "李光群": "机构A",
+            "刘小斌": "机构B",
+            "姜占国": "机构B",
+            "文志": "机构B",
+            "唐辉英": "机构C",
+            "罗仕波": "机构C",
+            "吕博": "机构C",
+            "凌立": "机构D",
+            "范才睿": "机构D",
+            "刘晓杰": "机构D"
+        };
+
         // 初始排班数据
         let scheduleData = {
             "2025-09-09": {
@@ -648,6 +682,7 @@
         let currentView = 'dayView';
         let searchTerm = '';
         let shiftFilter = '';
+        let orgFilter = '';
         let nightShiftSelections = {};
 
         // 星期几映射
@@ -728,6 +763,15 @@
                 }
             });
 
+            // 机构筛选事件
+            document.getElementById('orgFilter').addEventListener('change', function(e) {
+                orgFilter = e.target.value;
+                renderViews();
+                if (currentView === 'dayView') {
+                    renderStats();
+                }
+            });
+
             // 搜索功能
             document.getElementById('searchInput').addEventListener('input', function(e) {
                 searchTerm = e.target.value.toLowerCase();
@@ -744,9 +788,14 @@
             document.getElementById('clearFilters').addEventListener('click', function() {
                 document.getElementById('searchInput').value = '';
                 document.getElementById('shiftFilter').value = '';
+                document.getElementById('orgFilter').value = '';
                 searchTerm = '';
                 shiftFilter = '';
+                orgFilter = '';
                 renderViews();
+                if (currentView === 'dayView') {
+                    renderStats();
+                }
             });
 
             // 导出功能
@@ -792,6 +841,9 @@
                     searchNightCaregivers('week');
                 }
             });
+            
+            // 确保初始状态正确
+            setActiveView('dayView');
         });
 
         function setActiveView(viewId) {
@@ -817,6 +869,15 @@
 
             // 显示当前视图容器
             document.getElementById(viewId + 'Container').classList.add('active-view');
+            
+            // 控制统计信息显示：仅在日视图中显示
+            const statsContainer = document.getElementById('statsContainer');
+            if (viewId === 'dayView') {
+                statsContainer.style.display = 'grid';
+                renderStats();
+            } else {
+                statsContainer.style.display = 'none';
+            }
             
             currentView = viewId;
             renderViews();
@@ -861,6 +922,11 @@
             
             // 计算统计数据
             caregivers.forEach(caregiver => {
+                // 机构筛选
+                if (orgFilter && caregiverOrganizations[caregiver] !== orgFilter) {
+                    return;
+                }
+                
                 let assignment = {
                     type: "normal",
                     elders: []
@@ -933,6 +999,11 @@
             
             // 过滤出白班和休息的护理员（不包括夜班）
             const filteredCaregivers = caregivers.filter(caregiver => {
+                // 机构筛选
+                if (orgFilter && caregiverOrganizations[caregiver] !== orgFilter) {
+                    return false;
+                }
+                
                 // 搜索筛选
                 if (searchTerm && !caregiver.toLowerCase().includes(searchTerm)) {
                     // 检查老人是否匹配
@@ -1085,6 +1156,11 @@
 
             // 过滤护理员 - 只显示白班和休息的护理员
             const filteredCaregivers = caregivers.filter(caregiver => {
+                // 机构筛选
+                if (orgFilter && caregiverOrganizations[caregiver] !== orgFilter) {
+                    return false;
+                }
+                
                 // 搜索筛选
                 if (searchTerm && !caregiver.toLowerCase().includes(searchTerm)) {
                     return false;
@@ -1264,6 +1340,11 @@
                     let offCount = 0;
                     
                     caregivers.forEach(caregiver => {
+                        // 机构筛选
+                        if (orgFilter && caregiverOrganizations[caregiver] !== orgFilter) {
+                            return;
+                        }
+                        
                         let assignment = {
                             type: "normal",
                             elders: []
@@ -1315,6 +1396,11 @@
             
             // 获取当前夜班护理员
             const currentNightShiftCaregivers = caregivers.filter(caregiver => {
+                // 机构筛选
+                if (orgFilter && caregiverOrganizations[caregiver] !== orgFilter) {
+                    return false;
+                }
+                
                 let assignment = {
                     type: "normal",
                     elders: []
@@ -1362,11 +1448,16 @@
             const dateStr = formatDate(currentDate);
             document.getElementById('weekNightShiftDate').textContent = formatDate(currentDate, true);
             
-            const listContainer = document.getElementById('weekNightShiftList');
-            listContainer.innerHTML = '';
+            const tableBody = document.getElementById('weekNightShiftTable');
+            tableBody.innerHTML = '';
             
             // 获取当前夜班护理员
             const currentNightShiftCaregivers = caregivers.filter(caregiver => {
+                // 机构筛选
+                if (orgFilter && caregiverOrganizations[caregiver] !== orgFilter) {
+                    return false;
+                }
+                
                 let assignment = {
                     type: "normal",
                     elders: []
@@ -1381,26 +1472,26 @@
                 return assignment.type === 'night';
             });
             
-            // 渲染当前夜班护理员列表
+            // 渲染当前夜班护理员表格
             currentNightShiftCaregivers.forEach(caregiver => {
-                const item = document.createElement('div');
-                item.className = 'night-selection-item';
-                item.innerHTML = `
-                    <span>${caregiver}</span>
-                    <div>
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${formatDate(currentDate, true)}</td>
+                    <td>${caregiver}</td>
+                    <td>
                         <button class="btn btn-sm btn-outline-danger remove-night-shift" data-caregiver="${caregiver}">
                             <i class="fas fa-times"></i> 移除
                         </button>
-                    </div>
+                    </td>
                 `;
-                listContainer.appendChild(item);
+                tableBody.appendChild(row);
                 
                 // 标记为夜班
                 nightShiftSelections[caregiver] = true;
             });
             
             // 添加移除夜班事件
-            document.querySelectorAll('#weekNightShiftList .remove-night-shift').forEach(btn => {
+            document.querySelectorAll('#weekNightShiftTable .remove-night-shift').forEach(btn => {
                 btn.addEventListener('click', function() {
                     const caregiver = this.getAttribute('data-caregiver');
                     delete nightShiftSelections[caregiver];
@@ -1430,6 +1521,10 @@
             
             // 过滤护理员
             const matchedCaregivers = caregivers.filter(caregiver => {
+                // 机构筛选
+                if (orgFilter && caregiverOrganizations[caregiver] !== orgFilter) {
+                    return false;
+                }
                 return caregiver.toLowerCase().includes(searchTerm) && !nightShiftSelections[caregiver];
             });
             
